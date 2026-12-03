@@ -206,6 +206,35 @@ Notes:
 
 - `./typescript` -> `src/typescript.js` (TypeScript-focused config — exports `tsEslintConfig`)
 - `./sonarjs` -> `src/sonarjs.js` (SonarJS quality gate configuration; exports `sonarjsConfig`)
+- `./react-native` -> `src/react-native.js` (React Native config for mobile apps; default export `reactNativeConfig`, also exports `sonarjsConfig`)
+
+### React Native config
+
+`reactNativeConfig` is a flat config array for React Native apps written in TypeScript. It builds on `@react-native/eslint-config/flat` and adds the TypeScript recommended rules, `react-redux` rules, import hygiene, size limits and the shared mobile rules from `src/rules/react-native.js`. Test files and mocks get relaxed rules.
+
+Type-aware rules (`@typescript-eslint/no-floating-promises`, `@typescript-eslint/await-thenable`) need a `tsconfig.json` in the consuming project.
+
+Rules that depend on an app's own folder layout, path aliases or design system are not part of this config. Add them in the app after the shared config.
+
+```js
+// eslint.config.mjs
+import reactNativeConfig, { sonarjsConfig } from '@zimbra/eslint-config/react-native';
+
+export default [
+	...reactNativeConfig,
+	// Optional: SonarJS quality checks
+	sonarjsConfig,
+	// App-specific rules
+	{
+		files: ['src/features/*/screens/**/*.{ts,tsx}'],
+		rules: {
+			'no-restricted-imports': ['error', { patterns: ['@services/*'] }]
+		}
+	}
+];
+```
+
+Consumers install `eslint` 9 and `@typescript-eslint/eslint-plugin` as peer dependencies, plus `typescript` and `prettier`.
 
 ## **Architecture & rule organization**
 

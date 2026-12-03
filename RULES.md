@@ -145,6 +145,40 @@ Source: `src/rules/react.js`
 
 ---
 
+## **src/rules/react-native.js**
+
+Purpose: Rules shared by Zimbra React Native apps, used by `src/configs/react-native-config.js` (export `./react-native`). Rules that depend on an app's own folder layout, path aliases or design system stay in the app.
+
+Rules and what they do:
+
+- `no-console`: error, `warn` and `error` allowed — keep debug logging out of shipped code.
+- `no-eval`, `no-implied-eval`, `no-new-func`: error — no dynamic code evaluation.
+- `no-nested-ternary`: warn — prefer readable conditionals.
+- `no-param-reassign`: error, property changes allowed on `state` — avoid mutating function arguments; Redux Toolkit reducers may change `state`.
+- `max-lines`: warn above 1000 lines per file; `max-lines-per-function`: warn above 80 code lines.
+- `import/enforce-node-protocol-usage`: error — import Node built-ins with the `node:` prefix.
+- `import/newline-after-import`: error — blank line after the import block.
+- `import/no-extraneous-dependencies`: error — test, script and build-config files may use `devDependencies`; app code may not.
+- `react-hooks/rules-of-hooks`: error; `react-hooks/exhaustive-deps`: warn.
+- `react/no-unstable-nested-components`: error, allowed as props — no components defined inside render.
+- `react-native/no-inline-styles`, `react-native/no-color-literals`: warn — use `StyleSheet` and theme colours.
+- `react-native/no-raw-text`: error outside `<Text>` — raw strings crash outside a text component.
+- `react-native/no-single-element-style-arrays`: error — avoid needless style arrays.
+- `react-redux/connect-prefer-named-arguments`: error; `react-redux/useSelector-prefer-selectors` and `react-redux/no-unused-prop-types`: warn.
+- `@typescript-eslint/no-require-imports`: warn — prefer `import` over `require`.
+
+TypeScript files (`.ts`, `.tsx`):
+
+- `@typescript-eslint/no-explicit-any`: error.
+- `@typescript-eslint/no-unused-vars`: error, arguments starting with `_` ignored.
+- `@typescript-eslint/no-floating-promises`: warn; `@typescript-eslint/await-thenable`: error. Both need type information.
+
+Test files and mocks: `no-console`, `no-explicit-any`, `no-require-imports` and the type-aware promise rules are off, and the size limits do not apply.
+
+Source: `src/rules/react-native.js`, `src/configs/react-native-config.js`
+
+---
+
 ## **src/rules/style.js**
 
 Purpose: Style and code-shape rules that affect common JavaScript patterns.
