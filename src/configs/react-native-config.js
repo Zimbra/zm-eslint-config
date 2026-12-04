@@ -2,6 +2,7 @@ import reactNativeFlat from '@react-native/eslint-config/flat';
 import pluginTypescript from '@typescript-eslint/eslint-plugin';
 import importPlugin from 'eslint-plugin-import';
 import reactReduxPlugin from 'eslint-plugin-react-redux';
+import globals from 'globals';
 
 import {
 	reactNativeRules,
@@ -23,8 +24,32 @@ const collectRules = configs =>
 
 const typescriptRecommendedRules = collectRules(pluginTypescript.configs['flat/recommended']);
 
+// The React Native preset registers `@typescript-eslint` for TypeScript files
+// only, so its rules must not be applied to JavaScript files.
+const TYPESCRIPT_RULE_PREFIX = '@typescript-eslint/';
+
+const pickRules = (rules, keep) =>
+	Object.fromEntries(Object.entries(rules).filter(([name]) => keep(name)));
+
+const isTypescriptRule = name => name.startsWith(TYPESCRIPT_RULE_PREFIX);
+const isNotTypescriptRule = name => !isTypescriptRule(name);
+
+// The React Native preset enables `eslint-plugin-ft-flow` for JavaScript files.
+// Its current release calls APIs removed in ESLint 9 and crashes while loading,
+// and the mobile apps use TypeScript rather than Flow, so its rules are disabled.
+const flowRulesOff = Object.fromEntries(
+	Object.keys(collectRules(reactNativeFlat))
+		.filter(name => name.startsWith('ft-flow/'))
+		.map(name => [name, 'off'])
+);
+
 export default [
 	...reactNativeFlat,
+
+	{
+		files: SOURCE_FILES,
+		rules: flowRulesOff
+	},
 
 	{
 		files: SOURCE_FILES,
@@ -33,9 +58,8 @@ export default [
 			'react-redux': reactReduxPlugin
 		},
 		rules: {
-			...typescriptRecommendedRules,
 			...reactReduxPlugin.configs.recommended.rules,
-			...reactNativeRules
+			...pickRules(reactNativeRules, isNotTypescriptRule)
 		}
 	},
 
@@ -46,12 +70,25 @@ export default [
 				project: true
 			}
 		},
-		rules: reactNativeTypescriptRules
+		rules: {
+			...typescriptRecommendedRules,
+			...pickRules(reactNativeRules, isTypescriptRule),
+			...reactNativeTypescriptRules
+		}
 	},
 
 	{
 		files: reactNativeTestFiles,
-		rules: reactNativeTestRules
+		languageOptions: {
+			globals: globals.jest
+		},
+		rules: pickRules(reactNativeTestRules, isNotTypescriptRule)
+	},
+
+	{
+		files: reactNativeTestFiles,
+		ignores: ['**/*.{js,jsx,mjs,cjs}'],
+		rules: pickRules(reactNativeTestRules, isTypescriptRule)
 	},
 
 	{
