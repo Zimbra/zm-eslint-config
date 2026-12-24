@@ -8,6 +8,7 @@ import reactConfig from './configs/react-config.js';
 import tsEslintConfig from './configs/ts-eslint-config.js';
 import preactI18nConfig from './configs/preact-i18n-config.js';
 import sonarjsConfig from './configs/sonarjs-config.js';
+import a11yConfig from './configs/a11y-config.js';
 
 export {
 	coreJsConfig,
@@ -19,5 +20,6 @@ export {
 	reactConfig,
 	tsEslintConfig,
 	preactI18nConfig,
-	sonarjsConfig
+	sonarjsConfig,
+	a11yConfig
 };
